@@ -10,13 +10,13 @@ The base package includes only the `logging` module. Install optional extras to 
 - `file_store`
 - `litellm`
 - `metrics`
-- `observability` _(pre-release)_
-- `observability_lambda` _(pre-release)_
-- `observability_botocore` _(pre-release)_
-- `observability_fastapi` _(pre-release)_
-- `all` _(includes pre-release extras)_
+- `observability`
+- `observability_lambda`
+- `observability_botocore`
+- `observability_fastapi`
+- `all`
 
-To install the base package or stable extras (`auth`, `file_store`, `litellm`, and `metrics`), run one of these commands:
+To install the package with one or more extras, run one of these commands:
 
 ```bash
 pip install "i-dot-ai-utilities[auth]"
@@ -28,17 +28,7 @@ uv pip install "i-dot-ai-utilities[auth]"
 
 Replace `[auth]` with a comma-separated list of extras, or omit the brackets to install only the base `logging` module.
 
-> **Pre-release extras:** The `observability*`, `otel*`, `django`, and `all` extras require pre-release installation (pass `--pre` with `pip`, `--allow-prereleases` with `poetry`, `--prerelease=allow` with `uv`, or pin the exact pre-release version). Use the `observability*` extras (`i_dot_ai_utilities.observability`) for new OpenTelemetry work. The legacy `otel`, `otel_django`, `otel_fastapi`, and `django` extras belong to the older structlog bridge and will be removed.
-
-To install a pre-release extra such as `observability_fastapi` or `all`:
-
-```bash
-pip install --pre "i-dot-ai-utilities[observability_fastapi]"
-
-poetry add --allow-prereleases "i-dot-ai-utilities[observability_fastapi]"
-
-uv pip install --prerelease=allow "i-dot-ai-utilities[observability_fastapi]"
-```
+> **OpenTelemetry extras:** Use the `observability*` extras (`i_dot_ai_utilities.observability`) for new OpenTelemetry work. The legacy `otel`, `otel_django`, `otel_fastapi`, and `django` extras belong to the older structlog bridge and will be removed.
 
 ## Features
 
