@@ -16,23 +16,23 @@ import pytest
 from opentelemetry.sdk._logs import LoggerProvider
 from opentelemetry.sdk.trace import TracerProvider
 
-from i_dot_ai_utilities.otel import _ecs, flush_otel
-from i_dot_ai_utilities.otel.__tests__.fixtures.ecs_metadata_server import (
+from i_dot_ai_utilities.observability import _ecs, flush_otel
+from i_dot_ai_utilities.observability.__tests__.fixtures.ecs_metadata_server import (
     CONTAINER_ARN,
     TASK_ARN,
     FakeEcsMetadataServer,
 )
-from i_dot_ai_utilities.otel.__tests__.fixtures.otlp_capture_server import OtlpCaptureServer
-from i_dot_ai_utilities.otel._ecs import (
+from i_dot_ai_utilities.observability.__tests__.fixtures.otlp_capture_server import OtlpCaptureServer
+from i_dot_ai_utilities.observability._ecs import (
     ENV_SHUTDOWN_TIMEOUT_MS,
     EcsRuntime,
     batch_resource_attributes,
     install_sigterm_handler,
     register_capped_shutdown,
 )
-from i_dot_ai_utilities.otel._emf import EMF_EVENT_NAME, EMF_METRIC_NAME, EMF_NAMESPACE
+from i_dot_ai_utilities.observability._emf import EMF_EVENT_NAME, EMF_METRIC_NAME, EMF_NAMESPACE
 
-_RUNNER_MODULE = "i_dot_ai_utilities.otel.__tests__.fixtures.run_ecs_scenario"
+_RUNNER_MODULE = "i_dot_ai_utilities.observability.__tests__.fixtures.run_ecs_scenario"
 
 
 def _container_env(extra: dict[str, str]) -> dict[str, str]:
@@ -309,7 +309,7 @@ class TestEcsShutdownSignals:
         """Python's default SIGTERM kills the process without running ``atexit``; ``EcsRuntime`` exits cleanly."""
         script = (
             "import logging, sys, time\n"
-            "from i_dot_ai_utilities.otel import configure_otel\n"
+            "from i_dot_ai_utilities.observability import configure_otel\n"
             "configure_otel(service_name='sample-worker')\n"
             "logging.getLogger('worker').info('before-sigterm')\n"
             "print('READY', flush=True, file=sys.stderr)\n"
@@ -340,7 +340,7 @@ class TestEcsShutdownSignals:
         """uvicorn before 0.47 restores ``SIG_DFL`` and re-raises SIGTERM after lifespan shutdown, skipping atexit."""
         script = (
             "import logging, signal, sys, time\n"
-            "from i_dot_ai_utilities.otel import configure_otel, flush_otel\n"
+            "from i_dot_ai_utilities.observability import configure_otel, flush_otel\n"
             "stop = []\n"
             "signal.signal(signal.SIGTERM, lambda signum, frame: stop.append(signum))\n"
             "configure_otel(service_name='sample-api')\n"

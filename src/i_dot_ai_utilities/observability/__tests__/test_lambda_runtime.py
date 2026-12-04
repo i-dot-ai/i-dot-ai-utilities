@@ -21,20 +21,20 @@ if TYPE_CHECKING:
     from opentelemetry.sdk._logs import ReadableLogRecord
     from opentelemetry.sdk._logs.export import LogRecordExportResult
 
-from i_dot_ai_utilities.otel import _lambda
-from i_dot_ai_utilities.otel.__tests__.conftest import ControllableLogExporter, FakeClock
-from i_dot_ai_utilities.otel.__tests__.fixtures.otlp_capture_server import OtlpCaptureServer
-from i_dot_ai_utilities.otel._emf import EMF_EVENT_NAME, EMF_METRIC_NAME, EMF_NAMESPACE
-from i_dot_ai_utilities.otel._environment import ENV_KEEP_STDOUT_LOGS
-from i_dot_ai_utilities.otel._export import (
+from i_dot_ai_utilities.observability import _lambda
+from i_dot_ai_utilities.observability.__tests__.conftest import ControllableLogExporter, FakeClock
+from i_dot_ai_utilities.observability.__tests__.fixtures.otlp_capture_server import OtlpCaptureServer
+from i_dot_ai_utilities.observability._emf import EMF_EVENT_NAME, EMF_METRIC_NAME, EMF_NAMESPACE
+from i_dot_ai_utilities.observability._environment import ENV_KEEP_STDOUT_LOGS
+from i_dot_ai_utilities.observability._export import (
     DEFAULT_CIRCUIT_BREAKER_SECONDS,
     ENV_CIRCUIT_BREAKER_SECONDS,
     ExportCircuitBreaker,
     LambdaLogRecordProcessor,
     resolve_circuit_breaker_seconds,
 )
-from i_dot_ai_utilities.otel._instrumentation import uninstrument_installed_libraries
-from i_dot_ai_utilities.otel._lambda import (
+from i_dot_ai_utilities.observability._instrumentation import uninstrument_installed_libraries
+from i_dot_ai_utilities.observability._lambda import (
     DEFAULT_FLUSH_MARGIN_MS,
     ENV_FLUSH_MARGIN_MS,
     LambdaRuntime,
@@ -47,8 +47,8 @@ from i_dot_ai_utilities.otel._lambda import (
     resolve_logs_export_timeout_ms,
 )
 
-_HANDLER_PATH = "i_dot_ai_utilities.otel.__tests__.fixtures.sample_lambda_handler.lambda_handler"
-_RUNNER_MODULE = "i_dot_ai_utilities.otel.__tests__.fixtures.run_lambda_scenario"
+_HANDLER_PATH = "i_dot_ai_utilities.observability.__tests__.fixtures.sample_lambda_handler.lambda_handler"
+_RUNNER_MODULE = "i_dot_ai_utilities.observability.__tests__.fixtures.run_lambda_scenario"
 
 
 def _base_lambda_env(extra: dict[str, str] | None = None) -> dict[str, str]:
@@ -264,7 +264,7 @@ class TestLambdaStdoutHandlers:
         monkeypatch.setenv(ENV_KEEP_STDOUT_LOGS, "false")
         monkeypatch.setenv(
             "_HANDLER",
-            "i_dot_ai_utilities.otel.__tests__.test_lambda_runtime.handler_not_defined_yet",
+            "i_dot_ai_utilities.observability.__tests__.test_lambda_runtime.handler_not_defined_yet",
         )
         monkeypatch.delenv("ORIG_HANDLER", raising=False)
         runtime_handler = LambdaLoggerHandler(io.StringIO())

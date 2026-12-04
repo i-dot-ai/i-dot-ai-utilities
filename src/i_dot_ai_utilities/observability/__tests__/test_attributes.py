@@ -12,8 +12,8 @@ import pytest
 from opentelemetry._logs import LogRecord
 from opentelemetry.sdk._logs import LogRecordLimits, ReadWriteLogRecord
 
-from i_dot_ai_utilities.otel import I_AI_NAMESPACE, iai_attribute, validate_attributes
-from i_dot_ai_utilities.otel._attributes import (
+from i_dot_ai_utilities.observability import I_AI_NAMESPACE, iai_attribute, validate_attributes
+from i_dot_ai_utilities.observability._attributes import (
     _SDK_LOG_ATTRIBUTES,
     ENV_STRICT_ATTRIBUTES,
     AttributeNamespaceProcessor,
@@ -173,7 +173,7 @@ class TestAttributeNamespaceProcessor:
         """Consumer test suites disable OTLP export and rely on strict mode to catch bad attribute names in CI."""
         script = (
             "import logging\n"
-            "from i_dot_ai_utilities.otel import configure_otel\n"
+            "from i_dot_ai_utilities.observability import configure_otel\n"
             "configure_otel()\n"
             "try:\n"
             "    logging.getLogger('app').info('bad', extra={'application': 'casework'})\n"

@@ -1,6 +1,6 @@
 # Observability ecosystem
 
-`src/i_dot_ai_utilities/otel` is the Python producer interface for the i.AI OpenTelemetry stack. The hub is [core-logging](https://github.com/i-dot-ai/core-logging), and its [AGENTS.md](https://github.com/i-dot-ai/core-logging/blob/main/AGENTS.md) maps every repository in the stack.
+`src/i_dot_ai_utilities/observability` is the Python producer interface for the i.AI OpenTelemetry stack. The hub is [core-logging](https://github.com/i-dot-ai/core-logging), and its [AGENTS.md](https://github.com/i-dot-ai/core-logging/blob/main/AGENTS.md) maps every repository in the stack.
 
 When you change the `OTEL_*` environment variables this package reads, its OTLP protocol or defaults, or its attribute conventions, check:
 
