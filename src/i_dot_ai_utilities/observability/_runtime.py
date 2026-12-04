@@ -28,8 +28,8 @@ from opentelemetry.sdk.environment_variables import (
 )
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
-from i_dot_ai_utilities.otel._environment import keep_stdout_logs, logs_export_disabled
-from i_dot_ai_utilities.otel._stdout import install_stdout_handler
+from i_dot_ai_utilities.observability._environment import keep_stdout_logs, logs_export_disabled
+from i_dot_ai_utilities.observability._stdout import install_stdout_handler
 
 if TYPE_CHECKING:
     from opentelemetry.sdk._logs import LoggerProvider, LogRecordProcessor

@@ -29,15 +29,15 @@ from opentelemetry.sdk.environment_variables import (
 from opentelemetry.sdk.extension.aws.resource import AwsLambdaResourceDetector
 from wrapt import wrap_function_wrapper
 
-from i_dot_ai_utilities.otel._emf import emit_export_failure
-from i_dot_ai_utilities.otel._environment import env_number, keep_stdout_logs, logs_export_disabled
-from i_dot_ai_utilities.otel._export import (
+from i_dot_ai_utilities.observability._emf import emit_export_failure
+from i_dot_ai_utilities.observability._environment import env_number, keep_stdout_logs, logs_export_disabled
+from i_dot_ai_utilities.observability._export import (
     ExportCircuitBreaker,
     LambdaLogRecordProcessor,
     LambdaSpanProcessor,
     resolve_circuit_breaker_seconds,
 )
-from i_dot_ai_utilities.otel._runtime import Runtime, apply_aws_trace_env_defaults, unregister_sdk_atexit
+from i_dot_ai_utilities.observability._runtime import Runtime, apply_aws_trace_env_defaults, unregister_sdk_atexit
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -311,7 +311,7 @@ def instrument_lambda_handler(
 
     Raises:
         ImportError: If `opentelemetry-instrumentation-aws-lambda` from the
-            `otel_native_lambda` extra is not installed.
+            `observability_lambda` extra is not installed.
     """
     from opentelemetry.instrumentation.aws_lambda import (  # noqa: PLC0415
         AwsLambdaInstrumentor,
@@ -320,7 +320,7 @@ def instrument_lambda_handler(
     target = resolve_lambda_handler_target()
     if target is None:
         sys.stderr.write(
-            "i_dot_ai_utilities.otel: ORIG_HANDLER/_HANDLER is not set; skipping Lambda handler wrapping.\n"
+            "i_dot_ai_utilities.observability: ORIG_HANDLER/_HANDLER is not set; skipping Lambda handler wrapping.\n"
         )
         return False
 
@@ -329,13 +329,14 @@ def instrument_lambda_handler(
         handler_module = importlib.import_module(module_name)
     except Exception:  # noqa: BLE001
         sys.stderr.write(
-            f"i_dot_ai_utilities.otel: failed to import handler module {module_name!r}; skipping handler wrapping.\n"
+            f"i_dot_ai_utilities.observability: failed to import handler module {module_name!r}; "
+            "skipping handler wrapping.\n"
         )
         return False
 
     if not hasattr(handler_module, function_name):
         sys.stderr.write(
-            f"i_dot_ai_utilities.otel: handler {function_name!r} not found on {module_name!r}; "
+            f"i_dot_ai_utilities.observability: handler {function_name!r} not found on {module_name!r}; "
             "call configure_otel() after defining the handler.\n"
         )
         return False

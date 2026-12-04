@@ -10,10 +10,10 @@ The base package includes only the `logging` module. Install optional extras to 
 - `file_store`
 - `litellm`
 - `metrics`
-- `otel_native` _(pre-release)_
-- `otel_native_lambda` _(pre-release)_
-- `otel_native_botocore` _(pre-release)_
-- `otel_native_fastapi` _(pre-release)_
+- `observability` _(pre-release)_
+- `observability_lambda` _(pre-release)_
+- `observability_botocore` _(pre-release)_
+- `observability_fastapi` _(pre-release)_
 - `all` _(includes pre-release extras)_
 
 To install the base package or stable extras (`auth`, `file_store`, `litellm`, and `metrics`), run one of these commands:
@@ -28,16 +28,16 @@ uv pip install "i-dot-ai-utilities[auth]"
 
 Replace `[auth]` with a comma-separated list of extras, or omit the brackets to install only the base `logging` module.
 
-> **Pre-release extras:** The `otel*`, `django`, and `all` extras require pre-release installation (pass `--pre` with `pip`, `--allow-prereleases` with `poetry`, `--prerelease=allow` with `uv`, or pin the exact pre-release version). Use the `otel_native*` extras (`i_dot_ai_utilities.otel`) for new OpenTelemetry work. The legacy `otel`, `otel_django`, `otel_fastapi`, and `django` extras belong to the older structlog bridge and will be removed.
+> **Pre-release extras:** The `observability*`, `otel*`, `django`, and `all` extras require pre-release installation (pass `--pre` with `pip`, `--allow-prereleases` with `poetry`, `--prerelease=allow` with `uv`, or pin the exact pre-release version). Use the `observability*` extras (`i_dot_ai_utilities.observability`) for new OpenTelemetry work. The legacy `otel`, `otel_django`, `otel_fastapi`, and `django` extras belong to the older structlog bridge and will be removed.
 
-To install a pre-release extra such as `otel_native_fastapi` or `all`:
+To install a pre-release extra such as `observability_fastapi` or `all`:
 
 ```bash
-pip install --pre "i-dot-ai-utilities[otel_native_fastapi]"
+pip install --pre "i-dot-ai-utilities[observability_fastapi]"
 
-poetry add --allow-prereleases "i-dot-ai-utilities[otel_native_fastapi]"
+poetry add --allow-prereleases "i-dot-ai-utilities[observability_fastapi]"
 
-uv pip install --prerelease=allow "i-dot-ai-utilities[otel_native_fastapi]"
+uv pip install --prerelease=allow "i-dot-ai-utilities[observability_fastapi]"
 ```
 
 ## Features
@@ -68,11 +68,11 @@ The `litellm` module wraps the LiteLLM proxy for chat and embedding calls so app
 
 Read the [LiteLLM module README](./src/i_dot_ai_utilities/litellm/README.md) for setup and usage details.
 
-#### OpenTelemetry
+#### Observability
 
-Use `i_dot_ai_utilities.otel` for new work. Install `[otel_native]` for plain containers or scripts, or install a platform extra (`[otel_native_lambda]`, `[otel_native_botocore]`, or `[otel_native_fastapi]`), which already includes `otel_native`. Call `configure_otel()` at startup. It detects AWS Lambda, ECS (Fargate or EC2), AWS Batch, or local runs, sends Python `logging` output and traces to `otel-gateway` over OTLP, enables installed instrumentation libraries, and enforces the `i_ai` namespace for custom attributes.
+Use `i_dot_ai_utilities.observability` for new work. Install `[observability]` for plain containers or scripts, or install a platform extra (`[observability_lambda]`, `[observability_botocore]`, or `[observability_fastapi]`), which already includes `observability`. Call `configure_otel()` at startup. It detects AWS Lambda, ECS (Fargate or EC2), AWS Batch, or local runs, sends Python `logging` output and traces to `otel-gateway` over OTLP, enables installed instrumentation libraries, and enforces the `i_ai` namespace for custom attributes.
 
-Read the [OpenTelemetry module README](./src/i_dot_ai_utilities/otel/README.md) for usage details.
+Read the [observability module README](./src/i_dot_ai_utilities/observability/README.md) for usage details.
 
 #### Legacy OpenTelemetry bridge and Django middleware (deprecated)
 

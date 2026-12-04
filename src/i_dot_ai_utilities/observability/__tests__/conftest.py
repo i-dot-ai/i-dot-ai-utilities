@@ -1,5 +1,5 @@
 # ruff: noqa: SLF001 - these tests deliberately inspect private state and SDK internals.
-"""Shared fixtures and test doubles for ``i_dot_ai_utilities.otel`` tests.
+"""Shared fixtures and test doubles for ``i_dot_ai_utilities.observability`` tests.
 
 Important SDK constraint: OpenTelemetry's global ``set_tracer_provider`` and
 ``set_logger_provider`` hooks use ``Once`` guards that cannot be reset within a
@@ -17,9 +17,9 @@ from typing import TYPE_CHECKING
 import pytest
 from opentelemetry.sdk._logs.export import LogRecordExporter, LogRecordExportResult
 
-from i_dot_ai_utilities.otel import _attributes, _configuration
-from i_dot_ai_utilities.otel._instrumentation import uninstrument_installed_libraries
-from i_dot_ai_utilities.otel._lambda import reset_inflight_flush
+from i_dot_ai_utilities.observability import _attributes, _configuration
+from i_dot_ai_utilities.observability._instrumentation import uninstrument_installed_libraries
+from i_dot_ai_utilities.observability._lambda import reset_inflight_flush
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence

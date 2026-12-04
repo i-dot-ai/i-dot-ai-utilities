@@ -30,17 +30,17 @@ make lint
 
 This target runs `ruff format`, `ruff check --fix`, `mypy`, and `bandit`.
 
-3. Run the full test suite. Docker must be running because `make test` starts backing services with Docker Compose and enforces a 75% coverage floor across `logging`, `otel`, `metrics`, `file_store`, `litellm`, and `auth`.
+3. Run the full test suite. Docker must be running because `make test` starts backing services with Docker Compose and enforces a 75% coverage floor across `logging`, `observability`, `metrics`, `file_store`, `litellm`, and `auth`.
 
 ```bash
 make test
 ```
 
-If you changed only `logging` or `otel` and do not have Docker available, run the isolated targets instead.
+If you changed only `logging` or `observability` and do not have Docker available, run the isolated targets instead.
 
 ```bash
 make test-logging
-make test-otel
+make test-observability
 ```
 
 4. Optionally run the repository pre-commit hooks to catch secrets, IP addresses, or AWS account numbers.
@@ -89,12 +89,12 @@ The workflow rejects manual `production` runs if the tag does not match the PEP 
 
 ```bash
 # Pin the exact pre-release version
-pip install "i-dot-ai-utilities[otel_native_fastapi]==0.8.0rc1"
+pip install "i-dot-ai-utilities[observability_fastapi]==0.8.0rc1"
 
 # Or resolve the newest pre-release
-pip install --pre "i-dot-ai-utilities[otel_native_fastapi]"
-uv pip install --prerelease=allow "i-dot-ai-utilities[otel_native_fastapi]"
-poetry add --allow-prereleases "i-dot-ai-utilities[otel_native_fastapi]"
+pip install --pre "i-dot-ai-utilities[observability_fastapi]"
+uv pip install --prerelease=allow "i-dot-ai-utilities[observability_fastapi]"
+poetry add --allow-prereleases "i-dot-ai-utilities[observability_fastapi]"
 ```
 
 If you need another iteration before merging, push new commits, increment the suffix (`0.8.0rc2`), push the new tag, and run the workflow again.
@@ -123,7 +123,7 @@ Alternatively, push the tag manually and run `gh workflow run deploy.yaml -f pyp
 uv pip install \
   --index https://test.pypi.org/simple/ \
   --index-strategy unsafe-best-match \
-  "i-dot-ai-utilities[otel_native_fastapi]==0.8.0rc1.202611260930"
+  "i-dot-ai-utilities[observability_fastapi]==0.8.0rc1.202611260930"
 ```
 
 Or with `pip`:
@@ -132,7 +132,7 @@ Or with `pip`:
 pip install \
   --index-url https://test.pypi.org/simple/ \
   --extra-index-url https://pypi.org/simple/ \
-  "i-dot-ai-utilities[otel_native_fastapi]==0.8.0rc1.202611260930"
+  "i-dot-ai-utilities[observability_fastapi]==0.8.0rc1.202611260930"
 ```
 
 ## Complete a full stable release

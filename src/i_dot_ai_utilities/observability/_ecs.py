@@ -27,15 +27,15 @@ from opentelemetry.sdk.environment_variables import (
 )
 from opentelemetry.sdk.extension.aws.resource import AwsEcsResourceDetector
 
-from i_dot_ai_utilities.otel._attributes import iai_attribute
-from i_dot_ai_utilities.otel._emf import RateLimitedFailureSignal
-from i_dot_ai_utilities.otel._environment import env_number, is_container_runtime
-from i_dot_ai_utilities.otel._export import (
+from i_dot_ai_utilities.observability._attributes import iai_attribute
+from i_dot_ai_utilities.observability._emf import RateLimitedFailureSignal
+from i_dot_ai_utilities.observability._environment import env_number, is_container_runtime
+from i_dot_ai_utilities.observability._export import (
     FailureReportingExporter,
     FailureReportingSpanExporter,
     resolve_max_connection_age_seconds,
 )
-from i_dot_ai_utilities.otel._runtime import Runtime, apply_aws_trace_env_defaults, unregister_sdk_atexit
+from i_dot_ai_utilities.observability._runtime import Runtime, apply_aws_trace_env_defaults, unregister_sdk_atexit
 
 if TYPE_CHECKING:
     from collections.abc import Callable

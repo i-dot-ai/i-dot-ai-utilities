@@ -40,10 +40,10 @@ from opentelemetry.sdk.environment_variables import (
 )
 from opentelemetry.sdk.resources import OTELResourceDetector
 
-from i_dot_ai_utilities.otel._attributes import AttributeNamespaceProcessor, warm_semconv_registry
-from i_dot_ai_utilities.otel._environment import has_otlp_endpoint, is_container_runtime
-from i_dot_ai_utilities.otel._instrumentation import instrument_installed_libraries
-from i_dot_ai_utilities.otel._runtime import Runtime, RuntimeName
+from i_dot_ai_utilities.observability._attributes import AttributeNamespaceProcessor, warm_semconv_registry
+from i_dot_ai_utilities.observability._environment import has_otlp_endpoint, is_container_runtime
+from i_dot_ai_utilities.observability._instrumentation import instrument_installed_libraries
+from i_dot_ai_utilities.observability._runtime import Runtime, RuntimeName
 
 if TYPE_CHECKING:
     from opentelemetry.util.types import AttributeValue
@@ -121,14 +121,14 @@ def detect_runtime(runtime: RuntimeName | None = None) -> RuntimeName:
 def _load_runtime_class(runtime: RuntimeName) -> type[Runtime]:
     """Import only the active runtime class so unused AWS resource detectors and wrappers stay unloaded."""
     if runtime == "lambda":
-        from i_dot_ai_utilities.otel._lambda import LambdaRuntime  # noqa: PLC0415
+        from i_dot_ai_utilities.observability._lambda import LambdaRuntime  # noqa: PLC0415
 
         return LambdaRuntime
     if runtime == "ecs":
-        from i_dot_ai_utilities.otel._ecs import EcsRuntime  # noqa: PLC0415
+        from i_dot_ai_utilities.observability._ecs import EcsRuntime  # noqa: PLC0415
 
         return EcsRuntime
-    from i_dot_ai_utilities.otel._runtime import LocalRuntime  # noqa: PLC0415
+    from i_dot_ai_utilities.observability._runtime import LocalRuntime  # noqa: PLC0415
 
     return LocalRuntime
 
@@ -138,7 +138,7 @@ def _warn_once(key: str, message: str) -> None:
     if key in _state.warned:
         return
     _state.warned.add(key)
-    sys.stderr.write(f"i_dot_ai_utilities.otel: {message}\n")
+    sys.stderr.write(f"i_dot_ai_utilities.observability: {message}\n")
 
 
 def _env_resource_attributes() -> dict[str, AttributeValue]:
@@ -296,7 +296,7 @@ def configure_otel(
         ValueError: If `runtime` is not a supported runtime name.
         ImportError: On the `"lambda"` runtime when
             `opentelemetry-instrumentation-aws-lambda` from the
-            `otel_native_lambda` extra is not installed.
+            `observability_lambda` extra is not installed.
     """
     resolved_runtime = detect_runtime(runtime)
     if _state.runtime is not None and _state.logger_provider is not None:

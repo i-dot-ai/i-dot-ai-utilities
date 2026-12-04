@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any, Final
 
 from opentelemetry.sdk._logs import LogRecordProcessor
 
-from i_dot_ai_utilities.otel._environment import env_flag
+from i_dot_ai_utilities.observability._environment import env_flag
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -233,7 +233,7 @@ def _warn_once(key: str) -> None:
         return
     _warned_keys.add(key)
     sys.stderr.write(
-        f"i_dot_ai_utilities.otel: log attribute {key!r} is not an OpenTelemetry semantic convention "
+        f"i_dot_ai_utilities.observability: log attribute {key!r} is not an OpenTelemetry semantic convention "
         f"or under '{I_AI_NAMESPACE}.'; exported as '{UNNAMESPACED_PREFIX}{key}'.\n"
     )
 
