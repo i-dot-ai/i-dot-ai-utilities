@@ -13,7 +13,7 @@ import os
 import sys
 import time
 
-from i_dot_ai_utilities.otel import configure_otel, iai_attribute
+from i_dot_ai_utilities.observability import configure_otel, iai_attribute
 
 configure_otel(service_name=os.environ.get("TEST_EXPLICIT_SERVICE_NAME") or None)
 

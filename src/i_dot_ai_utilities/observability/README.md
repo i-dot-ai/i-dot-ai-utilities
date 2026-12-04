@@ -1,6 +1,6 @@
-# OpenTelemetry (`i_dot_ai_utilities.otel`)
+# Observability (`i_dot_ai_utilities.observability`)
 
-`i_dot_ai_utilities.otel` sends Python application logs and traces to the i.AI `otel-gateway` using the standard OpenTelemetry SDK. Call `configure_otel()` once at startup. The function detects the runtime, configures the SDK, attaches an OpenTelemetry handler to Python's root logger, and enables every installed instrumentation package. Application code then uses standard Python `logging`.
+`i_dot_ai_utilities.observability` sends Python application logs and traces to the i.AI `otel-gateway` using the standard OpenTelemetry SDK. Call `configure_otel()` once at startup. The function detects the runtime, configures the SDK, attaches an OpenTelemetry handler to Python's root logger, and enables every installed instrumentation package. Application code then uses standard Python `logging`. For CloudWatch metrics in Python, use [`i_dot_ai_utilities.metrics`](../metrics/README.md).
 
 `configure_otel()` returns the process-wide `LoggerProvider` attached to Python's root logger. Calling `configure_otel()` again in the same process is idempotent: it returns the existing `LoggerProvider` without reconfiguring the SDK. On AWS Lambda, repeat calls still attempt to wrap the handler if an earlier call ran before the handler was defined.
 
@@ -8,17 +8,17 @@ This module is separate from `StructuredLogger` and the legacy `i_dot_ai_utiliti
 
 ## Install the package
 
-Install `otel_native` for plain ECS, AWS Batch, or local runs. Each platform and framework extra (`otel_native_lambda`, `otel_native_botocore`, and `otel_native_fastapi`) already includes `otel_native`, so you do not need to list `otel_native` alongside them.
+Install `observability` for plain ECS, AWS Batch, or local runs. Each platform and framework extra (`observability_lambda`, `observability_botocore`, and `observability_fastapi`) already includes `observability`, so you do not need to list `observability` alongside them.
 
 | Extra | Adds | Use for |
 |---|---|---|
-| `otel_native` | SDK, OTLP over HTTP exporter, AWS resource detectors, and X-Ray propagator | ECS, AWS Batch, and local runs with no framework |
-| `otel_native_lambda` | `otel_native` and AWS Lambda instrumentation | Python Lambdas |
-| `otel_native_botocore` | `otel_native` and botocore and boto3 instrumentation | Services and Lambdas that call AWS APIs |
-| `otel_native_fastapi` | `otel_native` and FastAPI instrumentation | FastAPI services |
+| `observability` | SDK, OTLP over HTTP exporter, AWS resource detectors, and X-Ray propagator | ECS, AWS Batch, and local runs with no framework |
+| `observability_lambda` | `observability` and AWS Lambda instrumentation | Python Lambdas |
+| `observability_botocore` | `observability` and botocore and boto3 instrumentation | Services and Lambdas that call AWS APIs |
+| `observability_fastapi` | `observability` and FastAPI instrumentation | FastAPI services |
 
 ```bash
-pip install --pre "i-dot-ai-utilities[otel_native_fastapi]"
+pip install --pre "i-dot-ai-utilities[observability_fastapi]"
 ```
 
 The extras pin the OpenTelemetry SDK to one minor version (currently 1.45), because capped shutdown relies on an SDK internal attribute. Tests in `__tests__/test_configuration.py` (`TestSdkInternals`) fail if an SDK upgrade removes that attribute.
@@ -47,7 +47,7 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from i_dot_ai_utilities.otel import configure_otel, flush_otel, iai_attribute
+from i_dot_ai_utilities.observability import configure_otel, flush_otel, iai_attribute
 
 configure_otel()
 
@@ -110,7 +110,7 @@ Do not start the server with `uvicorn ... &` followed by `wait`. In a Dockerfile
 
 ## Configure Django
 
-There is no `otel_native_django` extra yet. `configure_otel()` still enables Django instrumentation whenever `opentelemetry-instrumentation-django` is installed, which the `all` and legacy `otel_django` extras include.
+There is no `observability_django` extra yet. `configure_otel()` still enables Django instrumentation whenever `opentelemetry-instrumentation-django` is installed, which the `all` and legacy `otel_django` extras include.
 
 Set `DJANGO_SETTINGS_MODULE` before calling `configure_otel()`. If `DJANGO_SETTINGS_MODULE` is unset, the instrumentor configures Django with empty settings, and the project's own settings never load. To disable Django instrumentation, set `OTEL_PYTHON_DISABLED_INSTRUMENTATIONS=django`.
 
@@ -119,7 +119,7 @@ Set `DJANGO_SETTINGS_MODULE` before calling `configure_otel()`. If `DJANGO_SETTI
 ```python
 import logging
 
-from i_dot_ai_utilities.otel import configure_otel
+from i_dot_ai_utilities.observability import configure_otel
 
 configure_otel()
 logger = logging.getLogger(__name__)
@@ -149,7 +149,7 @@ from typing import Any
 
 from aws_lambda_powertools.utilities.typing import LambdaContext
 
-from i_dot_ai_utilities.otel import configure_otel, iai_attribute
+from i_dot_ai_utilities.observability import configure_otel, iai_attribute
 
 logger = logging.getLogger(__name__)
 APPLICATION = iai_attribute("auth.application")
@@ -183,7 +183,7 @@ The registry marks each attribute with a stability level. `Stable` names will no
 ### Attribute helpers
 
 ```python
-from i_dot_ai_utilities.otel import I_AI_NAMESPACE, iai_attribute, validate_attributes
+from i_dot_ai_utilities.observability import I_AI_NAMESPACE, iai_attribute, validate_attributes
 
 iai_attribute("auth.decision.reason")  # "i_ai.auth.decision.reason"
 iai_attribute("auth.tokenKeyId")       # raises ValueError
@@ -361,11 +361,11 @@ Delivery is at least once: a batch that reaches the gateway just as the client t
 
 ## Extend the module
 
-To support a new framework, add an extra in `pyproject.toml` that includes `otel_native` and the framework's OpenTelemetry instrumentation package:
+To support a new framework, add an extra in `pyproject.toml` that includes `observability` and the framework's OpenTelemetry instrumentation package:
 
 ```toml
-otel_native_<framework> = [
-    "i-dot-ai-utilities[otel_native]",
+observability_<framework> = [
+    "i-dot-ai-utilities[observability]",
     "opentelemetry-instrumentation-<framework>>=0.66b1,<0.67",
 ]
 ```
@@ -392,7 +392,7 @@ To support a new runtime, subclass `Runtime` in `_runtime.py`, override only the
 ## Run tests
 
 ```bash
-make test-otel
+make test-observability
 ```
 
 The integration tests run each scenario in a subprocess against a loopback OTLP capture server and, for ECS, a fake task metadata endpoint, because the OpenTelemetry SDK allows global providers to be set only once per Python process. In-process unit tests construct local `LoggerProvider` and `TracerProvider` instances directly (see `__tests__/conftest.py`).

@@ -28,7 +28,7 @@ from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import ReadableSpan, SpanProcessor
 from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult
 
-from i_dot_ai_utilities.otel._environment import env_number
+from i_dot_ai_utilities.observability._environment import env_number
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence

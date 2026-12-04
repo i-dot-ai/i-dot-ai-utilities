@@ -83,7 +83,7 @@ def main() -> int:
     if os.environ.get("TEST_SLOW_DNS_SECONDS"):
         _install_slow_dns(float(os.environ["TEST_SLOW_DNS_SECONDS"]))
 
-    mod = importlib.import_module("i_dot_ai_utilities.otel.__tests__.fixtures.sample_lambda_handler")
+    mod = importlib.import_module("i_dot_ai_utilities.observability.__tests__.fixtures.sample_lambda_handler")
     results: list[dict[str, Any]] = []
 
     for call in scenario.get("invocations", []):

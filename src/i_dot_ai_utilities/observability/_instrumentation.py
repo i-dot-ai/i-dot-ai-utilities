@@ -54,7 +54,7 @@ def instrument_installed_libraries(*, skip: frozenset[str] = frozenset()) -> lis
             continue
         except Exception as exc:  # noqa: BLE001
             sys.stderr.write(
-                f"i_dot_ai_utilities.otel: failed to instrument {entry_point.name!r} "
+                f"i_dot_ai_utilities.observability: failed to instrument {entry_point.name!r} "
                 f"({type(exc).__name__}); skipping.\n"
             )
     return instrumented

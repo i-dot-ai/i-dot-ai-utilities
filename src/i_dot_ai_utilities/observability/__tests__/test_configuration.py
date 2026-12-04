@@ -17,10 +17,10 @@ from opentelemetry.sdk._logs.export import (
 )
 from opentelemetry.sdk.trace import TracerProvider
 
-import i_dot_ai_utilities.otel as public_otel
-from i_dot_ai_utilities.otel import _instrumentation
-from i_dot_ai_utilities.otel.__tests__.fixtures.otlp_capture_server import OtlpCaptureServer
-from i_dot_ai_utilities.otel._configuration import (
+import i_dot_ai_utilities.observability as public_otel
+from i_dot_ai_utilities.observability import _instrumentation
+from i_dot_ai_utilities.observability.__tests__.fixtures.otlp_capture_server import OtlpCaptureServer
+from i_dot_ai_utilities.observability._configuration import (
     _ExcludeInternalOtelFilter,
     _install_root_handler,
     _resolve_service_name,
@@ -28,8 +28,8 @@ from i_dot_ai_utilities.otel._configuration import (
     configure_otel,
     detect_runtime,
 )
-from i_dot_ai_utilities.otel._environment import has_otlp_endpoint
-from i_dot_ai_utilities.otel._instrumentation import (
+from i_dot_ai_utilities.observability._environment import has_otlp_endpoint
+from i_dot_ai_utilities.observability._instrumentation import (
     disabled_instrumentations,
     instrument_installed_libraries,
     uninstrument_installed_libraries,
@@ -58,7 +58,7 @@ def _run_python(script: str, *, env_overrides: dict[str, str] | None = None) -> 
 
 
 class TestPublicSurface:
-    """``i_dot_ai_utilities.otel`` exposes a small, stable entry-point API."""
+    """``i_dot_ai_utilities.observability`` exposes a small, stable entry-point API."""
 
     def test_exports_documented_public_api(self) -> None:
         assert public_otel.__all__ == [
@@ -103,7 +103,7 @@ class TestImportBoundaries:
             "import i_dot_ai_utilities\n"
             "from i_dot_ai_utilities.logging.structured_logger import StructuredLogger\n"
             "try:\n"
-            "    import i_dot_ai_utilities.otel\n"
+            "    import i_dot_ai_utilities.observability\n"
             "except ImportError:\n"
             "    print('OTEL_IMPORT_BLOCKED_OK')\n"
         )
@@ -111,10 +111,10 @@ class TestImportBoundaries:
         assert "OTEL_IMPORT_BLOCKED_OK" in proc.stdout
 
     def test_otel_package_does_not_import_structlog(self) -> None:
-        """``i_dot_ai_utilities.otel`` uses standard ``logging`` and stays decoupled from ``StructuredLogger``."""
+        """``i_dot_ai_utilities.observability`` stays decoupled from ``StructuredLogger``."""
         script = (
             "import sys\n"
-            "import i_dot_ai_utilities.otel\n"
+            "import i_dot_ai_utilities.observability\n"
             "assert 'structlog' not in sys.modules\n"
             "print('NO_STRUCTLOG_OK')\n"
         )
@@ -122,10 +122,10 @@ class TestImportBoundaries:
         assert "NO_STRUCTLOG_OK" in proc.stdout
 
     def test_local_runtime_configures_without_lambda_instrumentors(self) -> None:
-        """Container and local installs use ``[otel_native]`` without pulling in Lambda packages."""
+        """Container and local installs use ``[observability]`` without pulling in Lambda packages."""
         script = (
             self._BLOCK_LAMBDA_INSTRUMENTORS
-            + "from i_dot_ai_utilities.otel import configure_otel\n"
+            + "from i_dot_ai_utilities.observability import configure_otel\n"
             + "configure_otel(service_name='container-svc', runtime='local')\n"
             + "print('LOCAL_OK')\n"
         )
@@ -133,10 +133,10 @@ class TestImportBoundaries:
         assert "LOCAL_OK" in proc.stdout
 
     def test_lambda_runtime_fails_fast_when_lambda_instrumentor_missing(self) -> None:
-        """A Lambda deployed without ``[otel_native_lambda]`` raises ``ImportError`` at start-up."""
+        """A Lambda deployed without ``[observability_lambda]`` raises ``ImportError`` at start-up."""
         script = (
             self._BLOCK_LAMBDA_INSTRUMENTORS
-            + "from i_dot_ai_utilities.otel import configure_otel\n"
+            + "from i_dot_ai_utilities.observability import configure_otel\n"
             + "try:\n"
             + "    configure_otel(service_name='lambda-svc', runtime='lambda')\n"
             + "except ImportError:\n"
@@ -149,10 +149,10 @@ class TestImportBoundaries:
         """Attribute helpers avoid loading runtime modules, and ``configure_otel`` loads only the active runtime."""
         lazy_script = (
             "import json, sys\n"
-            "from i_dot_ai_utilities.otel import iai_attribute\n"
+            "from i_dot_ai_utilities.observability import iai_attribute\n"
             "attr = iai_attribute('auth.decision.reason')\n"
             "loaded = [m for m in ('_configuration', '_ecs', '_lambda', '_instrumentation')\n"
-            "          if f'i_dot_ai_utilities.otel.{m}' in sys.modules]\n"
+            "          if f'i_dot_ai_utilities.observability.{m}' in sys.modules]\n"
             "print(json.dumps({'attr': attr, 'loaded': loaded}))\n"
         )
         lazy_result = json.loads(_run_python(lazy_script).stdout.strip())
@@ -160,11 +160,11 @@ class TestImportBoundaries:
 
         ecs_script = (
             "import json, sys\n"
-            "from i_dot_ai_utilities.otel import configure_otel\n"
+            "from i_dot_ai_utilities.observability import configure_otel\n"
             "configure_otel(service_name='ecs-svc', runtime='ecs')\n"
             "print(json.dumps({\n"
-            "    'ecs_loaded': 'i_dot_ai_utilities.otel._ecs' in sys.modules,\n"
-            "    'lambda_loaded': 'i_dot_ai_utilities.otel._lambda' in sys.modules,\n"
+            "    'ecs_loaded': 'i_dot_ai_utilities.observability._ecs' in sys.modules,\n"
+            "    'lambda_loaded': 'i_dot_ai_utilities.observability._lambda' in sys.modules,\n"
             "}))\n"
         )
         ecs_result = json.loads(
@@ -228,7 +228,7 @@ class TestServiceNameResolution:
     def test_env_service_name_overrides_explicit_argument(self) -> None:
         script = (
             "import logging\n"
-            "from i_dot_ai_utilities.otel import configure_otel\n"
+            "from i_dot_ai_utilities.observability import configure_otel\n"
             "provider = configure_otel(service_name='explicit-service-name')\n"
             "logging.getLogger('app').info('hello')\n"
             "provider.force_flush()\n"
@@ -246,7 +246,7 @@ class TestServiceNameResolution:
     def test_explicit_service_name_used_as_fallback_when_env_unset(self) -> None:
         script = (
             "import logging\n"
-            "from i_dot_ai_utilities.otel import configure_otel\n"
+            "from i_dot_ai_utilities.observability import configure_otel\n"
             "provider = configure_otel(service_name='explicit-service-name')\n"
             "logging.getLogger('app').info('hello')\n"
             "provider.force_flush()\n"
@@ -261,7 +261,7 @@ class TestServiceNameResolution:
     def test_missing_service_name_disables_otlp_export_warns_once_and_keeps_stdout(self) -> None:
         script = (
             "import logging\n"
-            "from i_dot_ai_utilities.otel import configure_otel\n"
+            "from i_dot_ai_utilities.observability import configure_otel\n"
             "configure_otel()\n"
             "provider = configure_otel()\n"
             "logging.getLogger('app').info('kept-on-stdout')\n"
@@ -310,7 +310,7 @@ class TestAwsTracingDefaults:
         script = (
             "import json, time\n"
             "from opentelemetry import propagate, trace\n"
-            "from i_dot_ai_utilities.otel import configure_otel\n"
+            "from i_dot_ai_utilities.observability import configure_otel\n"
             "configure_otel(service_name='svc', runtime='ecs')\n"
             "tracer = trace.get_tracer('test')\n"
             "now = int(time.time())\n"
@@ -380,7 +380,7 @@ class TestRootLoggerSetup:
         """Applications and tools like Alembic call ``dictConfig`` after start-up, which replaces root handlers."""
         script = (
             "import logging, logging.config\n"
-            "from i_dot_ai_utilities.otel import configure_otel\n"
+            "from i_dot_ai_utilities.observability import configure_otel\n"
             "provider = configure_otel(service_name='reconfigured-svc')\n"
             "logging.config.dictConfig({'version': 1, 'disable_existing_loggers': False,\n"
             "    'handlers': {'console': {'class': 'logging.StreamHandler'}},\n"
@@ -419,8 +419,8 @@ class TestRootLoggerSetup:
         script = (
             "import json, logging\n"
             "from opentelemetry.sdk._logs import LoggingHandler\n"
-            "from i_dot_ai_utilities.otel import configure_otel\n"
-            "from i_dot_ai_utilities.otel._stdout import JsonStdoutHandler\n"
+            "from i_dot_ai_utilities.observability import configure_otel\n"
+            "from i_dot_ai_utilities.observability._stdout import JsonStdoutHandler\n"
             "p1 = configure_otel(service_name='svc')\n"
             "p2 = configure_otel(service_name='svc')\n"
             "handlers = logging.getLogger().handlers\n"
@@ -639,7 +639,7 @@ class TestFailSoftConfigurationAndLimits:
     ) -> None:
         script = (
             "import logging\n"
-            "from i_dot_ai_utilities.otel import configure_otel\n"
+            "from i_dot_ai_utilities.observability import configure_otel\n"
             "configure_otel(service_name='svc')\n"
             "logging.getLogger('app').info('still-logging')\n"
         )
@@ -658,7 +658,7 @@ class TestFailSoftConfigurationAndLimits:
     def test_fallback_stops_span_export_when_sdk_rejects_settings_after_registering_tracer_provider(self) -> None:
         script = (
             "from opentelemetry import trace\n"
-            "from i_dot_ai_utilities.otel import configure_otel\n"
+            "from i_dot_ai_utilities.observability import configure_otel\n"
             "configure_otel(service_name='svc')\n"
             "with trace.get_tracer('app').start_as_current_span('span'):\n"
             "    pass\n"
@@ -679,7 +679,7 @@ class TestFailSoftConfigurationAndLimits:
     def test_defaults_logrecord_attribute_value_length_limit_to_16384_and_respects_overrides(self) -> None:
         script = (
             "import logging\n"
-            "from i_dot_ai_utilities.otel import configure_otel\n"
+            "from i_dot_ai_utilities.observability import configure_otel\n"
             "provider = configure_otel(service_name='svc')\n"
             "logging.getLogger('app').info('big', extra={'i_ai.test.payload': 'x' * 25000})\n"
             "provider.force_flush()\n"

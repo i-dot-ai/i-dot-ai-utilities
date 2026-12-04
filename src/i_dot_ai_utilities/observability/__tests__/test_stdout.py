@@ -13,12 +13,12 @@ from typing import TYPE_CHECKING
 
 from opentelemetry.sdk.trace import TracerProvider
 
-from i_dot_ai_utilities.otel._environment import (
+from i_dot_ai_utilities.observability._environment import (
     ENV_KEEP_STDOUT_LOGS,
     ENV_KEEP_STDOUT_LOGS_LAMBDA,
     keep_stdout_logs,
 )
-from i_dot_ai_utilities.otel._stdout import JsonLineFormatter, JsonStdoutHandler, install_stdout_handler
+from i_dot_ai_utilities.observability._stdout import JsonLineFormatter, JsonStdoutHandler, install_stdout_handler
 
 if TYPE_CHECKING:
     import pytest
@@ -147,7 +147,7 @@ class TestLocalStdoutFallback:
     def test_missing_endpoint_on_local_runtime_warns_and_writes_json_stdout(self) -> None:
         script = (
             "import logging\n"
-            "from i_dot_ai_utilities.otel import configure_otel\n"
+            "from i_dot_ai_utilities.observability import configure_otel\n"
             "provider = configure_otel(service_name='local-dev-svc')\n"
             "logging.getLogger('local.app').info('hello-local-console', extra={'i_ai.sample.item.id': 7})\n"
             "provider.force_flush()\n"

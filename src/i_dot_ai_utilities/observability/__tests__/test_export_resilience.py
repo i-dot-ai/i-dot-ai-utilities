@@ -19,28 +19,28 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SpanExportResult
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-from i_dot_ai_utilities.otel import _emf
-from i_dot_ai_utilities.otel.__tests__.conftest import ControllableLogExporter, FakeClock
+from i_dot_ai_utilities.observability import _emf
+from i_dot_ai_utilities.observability.__tests__.conftest import ControllableLogExporter, FakeClock
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
     import pytest
     from opentelemetry.sdk._logs import ReadableLogRecord
-from i_dot_ai_utilities.otel._emf import (
+from i_dot_ai_utilities.observability._emf import (
     EMF_EVENT_NAME,
     EMF_METRIC_NAME,
     EMF_NAMESPACE,
     RateLimitedFailureSignal,
 )
-from i_dot_ai_utilities.otel._export import (
+from i_dot_ai_utilities.observability._export import (
     ExportCircuitBreaker,
     FailureReportingExporter,
     FailureReportingSpanExporter,
     LambdaLogRecordProcessor,
     LambdaSpanProcessor,
 )
-from i_dot_ai_utilities.otel._lambda import emit_lambda_export_failure, flush_lambda_logs
+from i_dot_ai_utilities.observability._lambda import emit_lambda_export_failure, flush_lambda_logs
 
 
 class TestExportCircuitBreaker:

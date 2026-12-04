@@ -8,7 +8,7 @@ from typing import Any
 
 from opentelemetry import trace
 
-from i_dot_ai_utilities.otel import configure_otel, iai_attribute
+from i_dot_ai_utilities.observability import configure_otel, iai_attribute
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
