@@ -18,7 +18,7 @@ Install `observability` for plain ECS, AWS Batch, or local runs. Each platform a
 | `observability_fastapi` | `observability` and FastAPI instrumentation | FastAPI services |
 
 ```bash
-pip install --pre "i-dot-ai-utilities[observability_fastapi]"
+pip install "i-dot-ai-utilities[observability_fastapi]"
 ```
 
 The extras pin the OpenTelemetry SDK to one minor version (currently 1.45), because capped shutdown relies on an SDK internal attribute. Tests in `__tests__/test_configuration.py` (`TestSdkInternals`) fail if an SDK upgrade removes that attribute.
