@@ -7,7 +7,7 @@ name = "i-dot-ai-utilities"
 version = "0.0.1"
 description = "Utilities for i.ai to use"
 readme = "README.md"
-requires-python = ">=3.10,<4.0"
+requires-python = ">=3.11,<4.0"
 license = {text = "MIT"}
 authors = [
     {name = "i-dot-ai-packages", email = "packages@cabinetoffice.gov.uk"},
@@ -30,7 +30,7 @@ classifiers = [
 dependencies = [
     # Floor drops the compromised eMudhra/emSign roots (GHSA-6q48-6c7w-9gw2) for every HTTPS-using extra.
     "certifi>=2026.10.19",
-    "pydantic>=2.11.9",
+    "pydantic>=2.14.2",
     "pydantic-settings>=2.10.1",
     "structlog>=25.4.0",
     "typing_extensions>=4.0.0",
@@ -42,7 +42,7 @@ dependencies = [
 [project.optional-dependencies]
 # Development dependencies
 dev = [
-    "pytest>=8.3.5",
+    "pytest>=9.0.3",
     "pytest-cov>=6.1.1",
     "ruff>=0.12.2",
     "mypy>=1.15.0",
@@ -52,7 +52,7 @@ dev = [
 # Auth module - Adds HTTP request capabilities
 auth = [
     "httpx>=0.28.1",
-    "requests>=2.32.3",
+    "requests>=2.33.0",
 ]
 
 # File store module - Adds cloud storage support (AWS S3, Azure Blob, GCP Cloud Storage, MinIO)
@@ -63,13 +63,13 @@ file_store = [
     "google-cloud-storage>=3.3.1",
     "azure-core>=1.35.1",
     "azure-storage-blob>=12.26.0",
-    "grpcio-status>=1.76.0",
+    "grpcio-status>=1.78.2",
 ]
 
 # LiteLLM module - Adds LLM integration capabilities
 litellm = [
-    "litellm==1.79.0",
-    "requests>=2.32.3",
+    "litellm==1.112.2",
+    "requests>=2.33.0",
     "rapidfuzz>=3.14.1",
     "ecologits>=0.8.2",
     "langfuse>=3.4.0",
@@ -86,7 +86,7 @@ metrics = []
 # [otel_django] extra for the OTel bootstrap and auto-instrumentation:
 # `pip install "i-dot-ai-utilities[django,otel_django]"`.
 django = [
-    "django>=4.2,<6.0",
+    "django>=5.2.17,<6.0",
 ]
 
 # OTel core - framework-agnostic bootstrap (configure_otel): traces, metrics,
@@ -157,16 +157,16 @@ all = [
     "boto3>=1.40.41",
     "boto3-stubs[s3]>=1.40.41",
     "minio>=7.2.15",
-    "litellm==1.79.0",
-    "requests>=2.32.3",
+    "litellm==1.112.2",
+    "requests>=2.33.0",
     "rapidfuzz>=3.14.1",
     "ecologits>=0.8.2",
     "langfuse>=3.4.0",
     "google-cloud-storage>=3.3.1",
     "azure-core>=1.35.1",
     "azure-storage-blob>=12.26.0",
-    "grpcio-status>=1.76.0",
-    "django>=4.2,<6.0",
+    "grpcio-status>=1.78.2",
+    "django>=5.2.17,<6.0",
     # Reuse the observability extras so `all` keeps their OpenTelemetry version caps.
     "i-dot-ai-utilities[observability_lambda,observability_botocore,observability_fastapi]",
     "opentelemetry-instrumentation-django>=0.66b1,<0.67",
@@ -259,10 +259,10 @@ line-ending = "auto"
 [dependency-groups]
 dev = [
     "bandit>=1.8.3",
-    "django>=4.2,<6.0",
+    "django>=5.2.17,<6.0",
     "mypy>=1.15.0",
     "pre-commit>=4.2.0",
-    "pytest>=8.3.5",
+    "pytest>=9.0.3",
     "pytest-asyncio>=1.0.0",
     "pytest-cov>=6.1.1",
     "ruff>=0.11.7",
