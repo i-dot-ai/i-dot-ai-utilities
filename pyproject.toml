@@ -7,7 +7,7 @@ name = "i-dot-ai-utilities"
 version = "0.0.1"
 description = "Utilities for i.ai to use"
 readme = "README.md"
-requires-python = ">=3.10,<4.0"
+requires-python = ">=3.11,<4.0"
 license = {text = "MIT"}
 authors = [
     {name = "i-dot-ai-packages", email = "packages@cabinetoffice.gov.uk"},
@@ -68,7 +68,7 @@ file_store = [
 
 # LiteLLM module - Adds LLM integration capabilities
 litellm = [
-    "litellm==1.79.0",
+    "litellm==1.112.2",
     "requests>=2.32.3",
     "rapidfuzz>=3.14.1",
     "ecologits>=0.8.2",
@@ -157,7 +157,7 @@ all = [
     "boto3>=1.40.41",
     "boto3-stubs[s3]>=1.40.41",
     "minio>=7.2.15",
-    "litellm==1.79.0",
+    "litellm==1.112.2",
     "requests>=2.32.3",
     "rapidfuzz>=3.14.1",
     "ecologits>=0.8.2",
