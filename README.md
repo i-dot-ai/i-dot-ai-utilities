@@ -94,6 +94,15 @@ The `Publish python package` workflow publishes package versions to PyPI. Versio
 
 Read [`RELEASING.md`](./RELEASING.md) for the full pre-release, Test PyPI, and stable release runbook, including tag rules, local verification, and consumer install commands.
 
+## Code Ownership
+
+Code ownership is defined in [`.github/CODEOWNERS`](.github/CODEOWNERS).
+
+The owning team for a module is determined as follows:
+
+- **Platform team** — any module that creates or modifies cloud resources in platform-managed infrastructure (for example, via `boto3`) requires platform team oversight.
+- **Software or application team** — all other modules are owned by the software team or the dedicated application team most relevant to that module.
+
 ## Licence
 
 MIT
